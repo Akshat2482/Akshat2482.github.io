@@ -60,7 +60,10 @@
 
   <div class="box"><p id="verdict">Waiting for data. Type <b>record data</b> in the Serial Monitor.</p></div>
 
-  <div class="box"><div class="chartbox"><canvas id="chart"></canvas></div></div>
+  <div class="box">
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+    <p style="margin:12px 0 0"><button id="png">Save chart as picture</button></p>
+  </div>
 
   <div class="box scroll">
     <table>
@@ -83,7 +86,18 @@ $("url").value = dbUrl;
 
 Chart.defaults.color = "#8aa4b5";
 Chart.defaults.borderColor = "#16303d";
+// paints a dark background behind the chart so the saved picture is not transparent
+const bgPlugin = {
+  id: "bg",
+  beforeDraw(c) {
+    const x = c.ctx;
+    x.save(); x.globalCompositeOperation = "destination-over";
+    x.fillStyle = "#0b121a"; x.fillRect(0, 0, c.width, c.height);
+    x.restore();
+  }
+};
 const chart = new Chart($("chart"), {
+  plugins: [bgPlugin],
   data: {
     labels: Array.from({length: TOTAL}, (_, i) => i + 1),
     datasets: [
@@ -160,6 +174,12 @@ $("save").onclick = () => {
   dbUrl = $("url").value.trim();
   try { localStorage.setItem("ngUrl", dbUrl); } catch (e) {}
   lastJson = ""; poll();
+};
+
+$("png").onclick = () => {
+  const a = document.createElement("a");
+  a.href = chart.toBase64Image("image/png", 1);
+  a.download = "neural_grip_chart.png"; a.click();
 };
 
 $("csv").onclick = () => {
